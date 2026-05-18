@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const { getStats, getAllOrders, confirmOrder, updateOrderStatus, addPet, getAllPets, updatePetStatus, updatePet, deletePet, getCategories } = require('../controllers/adminController');
+const { getStats, getAllOrders, confirmOrder, updateOrderStatus, addPet, getAllPets, updatePetStatus, updatePet, deletePet, getCategories, addCategory, updateCategory, deleteCategory } = require('../controllers/adminController');
 const verifyToken = require('../middleware/auth');
 const checkRole = require('../middleware/checkRole');
 
@@ -45,6 +45,9 @@ router.delete('/pets/:petId', deletePet);
 
 // Danh mục
 router.get('/categories', getCategories);
+router.post('/categories', addCategory);
+router.put('/categories/:categoryId', updateCategory);
+router.delete('/categories/:categoryId', deleteCategory);
 
 // Upload ảnh
 router.post('/upload', upload.single('image'), (req, res) => {

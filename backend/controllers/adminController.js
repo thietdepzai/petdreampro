@@ -397,5 +397,74 @@ const getCategories = async (req, res) => {
     }
 };
 
-module.exports = { getStats, getAllOrders, confirmOrder, updateOrderStatus, addPet, getAllPets, updatePetStatus, updatePet, deletePet, getCategories };
+// =====================
+// THÊM DANH MỤC MỚI
+// =====================
+const addCategory = async (req, res) => {
+    try {
+        const { category_name, description } = req.body;
+        if (!category_name) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập tên danh mục.' });
+        }
+        
+        const [result] = await pool.query(
+            'INSERT INTO categories (category_name, description) VALUES (?, ?)',
+            [category_name, description || null]
+        );
+        res.json({ success: true, message: `Đã thêm danh mục "${category_name}" thành công!` });
+    } catch (error) {
+        console.error('❌ Lỗi thêm danh mục:', error);
+        res.status(500).json({ success: false, message: 'Lỗi máy chủ.' });
+    }
+};
 
+// =====================
+// SỬA DANH MỤC
+// =====================
+const updateCategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params;
+        const { category_name, description } = req.body;
+        if (!category_name) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập tên danh mục.' });
+        }
+        
+        const [result] = await pool.query(
+            'UPDATE categories SET category_name = ?, description = ? WHERE category_id = ?',
+            [category_name, description || null, categoryId]
+        );
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: 'Không tìm thấy danh mục.' });
+        }
+        res.json({ success: true, message: `Đã cập nhật danh mục thành công!` });
+    } catch (error) {
+        console.error('❌ Lỗi sửa danh mục:', error);
+        res.status(500).json({ success: false, message: 'Lỗi máy chủ.' });
+    }
+};
+
+// =====================
+// XÓA DANH MỤC
+// =====================
+const deleteCategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params;
+        
+        // Kiểm tra xem danh mục có chứa thú cưng nào không
+        const [pets] = await pool.query('SELECT COUNT(*) as total FROM pets WHERE category_id = ?', [categoryId]);
+        if (pets[0].total > 0) {
+            return res.status(400).json({ success: false, message: `Không thể xóa vì còn ${pets[0].total} thú cưng trong danh mục này.` });
+        }
+
+        const [result] = await pool.query('DELETE FROM categories WHERE category_id = ?', [categoryId]);
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: 'Không tìm thấy danh mục.' });
+        }
+        res.json({ success: true, message: 'Đã xóa danh mục thành công!' });
+    } catch (error) {
+        console.error('❌ Lỗi xóa danh mục:', error);
+        res.status(500).json({ success: false, message: 'Lỗi máy chủ.' });
+    }
+};
+
+module.exports = { getStats, getAllOrders, confirmOrder, updateOrderStatus, addPet, getAllPets, updatePetStatus, updatePet, deletePet, getCategories, addCategory, updateCategory, deleteCategory };
